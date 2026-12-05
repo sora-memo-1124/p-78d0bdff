@@ -372,6 +372,10 @@
   .fresh a { display: flex; gap: 8px; align-items: flex-start; padding: 8px 2px; border-top: 2px dashed #ffeeb0; text-decoration: none; color: inherit; font-size: 14px; line-height: 1.45; }
   .fresh a .fk { flex: 0 0 auto; font-size: 12px; background: #fff3c4; color: #8a6d00; border-radius: 999px; padding: 2px 8px; margin-top: 2px; }
   .fresh a .go2 { flex: 0 0 auto; margin-left: auto; color: var(--pink); font-size: 13px; margin-top: 2px; }
+  /* 本日の欄の下に「🔁 毎週の番組」をいつも出す（2026年12月6日 見本B） */
+  .weekly { margin: 8px 2px 0; padding: 8px 4px 2px; border-top: 2px dashed #ffd6e2; font-size: 13px; color: #7a5a5a; text-align: left; }
+  .weekly b { color: var(--pink); font-size: 13px; font-weight: 700; }
+  .weekly div { padding: 3px 0; line-height: 1.45; }
   .checkmsg { text-align: center; font-size: 13px; color: #a08888; margin: -4px 0 10px; }
   /* 🎂 記念日カレンダーと当日のお祝い（2026年11月17日） */
   .kinen { margin: 30px 0 8px; position: relative; background: #fff; border: 3px solid #ffc2d4; border-radius: 22px; padding: 22px 12px 10px; box-shadow: 0 3px 10px rgba(255,150,180,.18); }
@@ -1191,6 +1195,13 @@ function renderEvents(s) {
       return `<a class="ev ${mins <= -60 ? "past" : ""}" href="${esc(url)}" target="_blank" rel="noopener"><span class="time">${esc(e.next.slice(11, 16))}</span><span class="nm">${kindTag(e.kind)}${esc(e.name)}${right}</span>${go ? `<span class="go">${go}</span>` : ""}</a>`;
     }).join("")}${artRows}${arts.length ? `<p class="artnote">📰 は記事から自動で見つけた、きょうの予定です</p>` : ""}</div>`;
   }
+  // 🔁 毎週の番組：本日の欄のいちばん下に、いつも出す（2026年12月6日 見本B）
+  const wk = evs.filter(e => e.repeat === "weekly");
+  const tbox = $("today").querySelector(".today");
+  if (wk.length && tbox) tbox.insertAdjacentHTML("beforeend", `<div class="weekly"><b>🔁 毎週の番組</b>${wk.map(e => {
+    const d = toDate(e.next);
+    return `<div>毎週${"日月火水木金土"[d.getDay()]}曜 ${esc(e.next.slice(11, 16))}　${esc(e.name)}</div>`;
+  }).join("")}</div>`);
   // 🗓 よてい帳の一覧（近い順）
   $("evs").innerHTML = evs.length === 0
     ? `<div class="empty">🗓 まだ予定はないよ。<br>「＋ 予定を入れる」から入れてみてね</div>`

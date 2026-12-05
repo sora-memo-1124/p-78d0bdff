@@ -3,6 +3,7 @@
 # milkpost.py の見回り（YouTube・公式サイト・ニュース）をそのまま使う。通知は送らない（dry_run）。
 # 入れないもの：よてい帳・しめきり帳・通知の記録・通知の設定
 import argparse
+import datetime as dt
 import json
 import pathlib
 
@@ -18,6 +19,17 @@ state = m.public_state(d)
 # 自分だけのものは空にする
 for k in ("deadlines", "events", "notify_log"):
     state[k] = []
+
+# 🔁 毎週の番組だけは、携帯のページにも出す（2026年12月6日 見本B）
+#   weekly.json に書いた番組の「つぎの放送の時刻」を計算して、よてい帳に入れる
+WEEKLY = HERE / "weekly.json"
+if WEEKLY.exists():
+    t = m.now() - dt.timedelta(hours=3)   # 3時間前に始まったものまでは「きょう」に残す
+    for e in json.loads(WEEKLY.read_text(encoding="utf-8")):
+        e = {"id": "wk" + str(len(state["events"])), "kind": "tv", "url": "", "auto": False, **e, "repeat": "weekly"}
+        occ = m.next_occurrence(e, t)
+        state["events"].append({**e, "next": occ.strftime("%Y-%m-%dT%H:%M")})
+    state["events"].sort(key=lambda x: x["next"])
 state["pending"] = 0
 state["dry_run"] = False
 state["last_error"] = None
